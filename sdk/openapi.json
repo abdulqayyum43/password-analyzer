@@ -1,0 +1,821 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Password Strength Analyzer API",
+    "description": "Analyze password strength with entropy scoring, pattern detection, and HaveIBeenPwned breach checking. Monetize via RapidAPI or direct subscription.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/analyze": {
+      "post": {
+        "tags": [
+          "Password Analysis"
+        ],
+        "summary": "Analyze password strength",
+        "description": "Returns a 0-100 score with detailed breakdown: entropy, pattern flags, character analysis, zxcvbn second opinion, passphrase detection, password history similarity check, and optional HaveIBeenPwned breach count. Requires X-API-Key header.",
+        "operationId": "analyze_password_analyze_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyzeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyzeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/analyze/bulk": {
+      "post": {
+        "tags": [
+          "Password Analysis"
+        ],
+        "summary": "Analyze up to 100 passwords in one request",
+        "description": "Pro and Enterprise tier only. Analyze a batch of passwords. HIBP check is available but use sparingly \u2014 each password triggers a separate HIBP call.",
+        "operationId": "analyze_bulk_analyze_bulk_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkAnalyzeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkAnalyzeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/usage": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Get your own usage stats",
+        "description": "Returns request count, avg score, score distribution, and more for your API key.",
+        "operationId": "my_usage_usage_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/admin/usage": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Get usage stats for all API keys",
+        "description": "Requires X-Admin-Secret header.",
+        "operationId": "all_usage_admin_usage_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/admin/keys": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "List all API keys (masked)",
+        "description": "Requires X-Admin-Secret header.",
+        "operationId": "list_keys_admin_keys_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Provision a new API key",
+        "description": "Requires X-Admin-Secret header.",
+        "operationId": "provision_key_admin_keys_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeyProvisionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyProvisionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/admin/keys/{key}": {
+      "delete": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Revoke an API key",
+        "description": "Requires X-Admin-Secret header.",
+        "operationId": "revoke_key_admin_keys__key__delete",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnalyzeRequest": {
+        "properties": {
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Password"
+          },
+          "check_hibp": {
+            "type": "boolean",
+            "title": "Check Hibp",
+            "description": "Whether to query HaveIBeenPwned",
+            "default": true
+          },
+          "history": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "History",
+            "description": "Previous passwords to check similarity against (max 20)",
+            "default": []
+          },
+          "webhook_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Webhook Url",
+            "description": "URL to POST a notification to if a breach is detected"
+          }
+        },
+        "type": "object",
+        "required": [
+          "password"
+        ],
+        "title": "AnalyzeRequest"
+      },
+      "AnalyzeResponse": {
+        "properties": {
+          "score": {
+            "type": "integer",
+            "title": "Score"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "character_analysis": {
+            "$ref": "#/components/schemas/CharacterAnalysis"
+          },
+          "pattern_flags": {
+            "$ref": "#/components/schemas/PatternFlags"
+          },
+          "passphrase": {
+            "$ref": "#/components/schemas/PassphraseInfo"
+          },
+          "entropy": {
+            "$ref": "#/components/schemas/EntropyInfo"
+          },
+          "breakdown": {
+            "$ref": "#/components/schemas/StrengthBreakdown"
+          },
+          "zxcvbn": {
+            "$ref": "#/components/schemas/ZxcvbnResult"
+          },
+          "history_check": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HistoryCheckResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "suggestions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Suggestions"
+          },
+          "hibp_breaches": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hibp Breaches"
+          },
+          "hibp_checked": {
+            "type": "boolean",
+            "title": "Hibp Checked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "score",
+          "label",
+          "character_analysis",
+          "pattern_flags",
+          "passphrase",
+          "entropy",
+          "breakdown",
+          "zxcvbn",
+          "history_check",
+          "suggestions",
+          "hibp_breaches",
+          "hibp_checked"
+        ],
+        "title": "AnalyzeResponse"
+      },
+      "BulkAnalyzeRequest": {
+        "properties": {
+          "passwords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Passwords"
+          },
+          "check_hibp": {
+            "type": "boolean",
+            "title": "Check Hibp",
+            "description": "HIBP check per password \u2014 use sparingly in bulk mode",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "passwords"
+        ],
+        "title": "BulkAnalyzeRequest"
+      },
+      "BulkAnalyzeResponse": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/AnalyzeResponse"
+            },
+            "type": "array",
+            "title": "Results"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "results"
+        ],
+        "title": "BulkAnalyzeResponse"
+      },
+      "CharacterAnalysis": {
+        "properties": {
+          "length": {
+            "type": "integer",
+            "title": "Length"
+          },
+          "has_lowercase": {
+            "type": "boolean",
+            "title": "Has Lowercase"
+          },
+          "has_uppercase": {
+            "type": "boolean",
+            "title": "Has Uppercase"
+          },
+          "has_digits": {
+            "type": "boolean",
+            "title": "Has Digits"
+          },
+          "has_symbols": {
+            "type": "boolean",
+            "title": "Has Symbols"
+          },
+          "unique_chars": {
+            "type": "integer",
+            "title": "Unique Chars"
+          },
+          "char_pool_size": {
+            "type": "integer",
+            "title": "Char Pool Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "length",
+          "has_lowercase",
+          "has_uppercase",
+          "has_digits",
+          "has_symbols",
+          "unique_chars",
+          "char_pool_size"
+        ],
+        "title": "CharacterAnalysis"
+      },
+      "EntropyInfo": {
+        "properties": {
+          "shannon_bits": {
+            "type": "number",
+            "title": "Shannon Bits"
+          },
+          "pool_bits": {
+            "type": "number",
+            "title": "Pool Bits"
+          },
+          "crack_time_estimate": {
+            "type": "string",
+            "title": "Crack Time Estimate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "shannon_bits",
+          "pool_bits",
+          "crack_time_estimate"
+        ],
+        "title": "EntropyInfo"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HistoryCheckResult": {
+        "properties": {
+          "too_similar": {
+            "type": "boolean",
+            "title": "Too Similar"
+          },
+          "most_similar_index": {
+            "type": "integer",
+            "title": "Most Similar Index"
+          },
+          "similarity_score": {
+            "type": "number",
+            "title": "Similarity Score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "too_similar",
+          "most_similar_index",
+          "similarity_score"
+        ],
+        "title": "HistoryCheckResult"
+      },
+      "KeyProvisionRequest": {
+        "properties": {
+          "new_key": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "New Key"
+          },
+          "tier": {
+            "type": "string",
+            "pattern": "^(free|pro|enterprise)$",
+            "title": "Tier",
+            "default": "free"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At",
+            "description": "ISO 8601 expiry datetime e.g. 2026-12-31T23:59:59+00:00"
+          }
+        },
+        "type": "object",
+        "required": [
+          "new_key"
+        ],
+        "title": "KeyProvisionRequest"
+      },
+      "KeyProvisionResponse": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "tier": {
+            "type": "string",
+            "title": "Tier"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "tier",
+          "message"
+        ],
+        "title": "KeyProvisionResponse"
+      },
+      "PassphraseInfo": {
+        "properties": {
+          "is_passphrase": {
+            "type": "boolean",
+            "title": "Is Passphrase"
+          },
+          "word_count": {
+            "type": "integer",
+            "title": "Word Count"
+          },
+          "separator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Separator"
+          }
+        },
+        "type": "object",
+        "required": [
+          "is_passphrase",
+          "word_count",
+          "separator"
+        ],
+        "title": "PassphraseInfo"
+      },
+      "PatternFlags": {
+        "properties": {
+          "has_sequential_letters": {
+            "type": "boolean",
+            "title": "Has Sequential Letters"
+          },
+          "has_sequential_numbers": {
+            "type": "boolean",
+            "title": "Has Sequential Numbers"
+          },
+          "has_keyboard_walk": {
+            "type": "boolean",
+            "title": "Has Keyboard Walk"
+          },
+          "has_repeated_chars": {
+            "type": "boolean",
+            "title": "Has Repeated Chars"
+          },
+          "has_repeated_patterns": {
+            "type": "boolean",
+            "title": "Has Repeated Patterns"
+          },
+          "has_dictionary_word": {
+            "type": "boolean",
+            "title": "Has Dictionary Word"
+          },
+          "has_common_substitution": {
+            "type": "boolean",
+            "title": "Has Common Substitution"
+          },
+          "has_date_pattern": {
+            "type": "boolean",
+            "title": "Has Date Pattern"
+          },
+          "detected_language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detected Language"
+          }
+        },
+        "type": "object",
+        "required": [
+          "has_sequential_letters",
+          "has_sequential_numbers",
+          "has_keyboard_walk",
+          "has_repeated_chars",
+          "has_repeated_patterns",
+          "has_dictionary_word",
+          "has_common_substitution",
+          "has_date_pattern",
+          "detected_language"
+        ],
+        "title": "PatternFlags"
+      },
+      "StrengthBreakdown": {
+        "properties": {
+          "length_score": {
+            "type": "integer",
+            "title": "Length Score"
+          },
+          "variety_score": {
+            "type": "integer",
+            "title": "Variety Score"
+          },
+          "entropy_score": {
+            "type": "integer",
+            "title": "Entropy Score"
+          },
+          "pattern_penalty": {
+            "type": "integer",
+            "title": "Pattern Penalty"
+          },
+          "hibp_penalty": {
+            "type": "integer",
+            "title": "Hibp Penalty"
+          }
+        },
+        "type": "object",
+        "required": [
+          "length_score",
+          "variety_score",
+          "entropy_score",
+          "pattern_penalty",
+          "hibp_penalty"
+        ],
+        "title": "StrengthBreakdown"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "ZxcvbnResult": {
+        "properties": {
+          "score_0_4": {
+            "type": "integer",
+            "title": "Score 0 4"
+          },
+          "score_normalized": {
+            "type": "integer",
+            "title": "Score Normalized"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "crack_time_estimate": {
+            "type": "string",
+            "title": "Crack Time Estimate"
+          },
+          "warning": {
+            "type": "string",
+            "title": "Warning"
+          },
+          "suggestions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Suggestions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "score_0_4",
+          "score_normalized",
+          "label",
+          "crack_time_estimate",
+          "warning",
+          "suggestions"
+        ],
+        "title": "ZxcvbnResult"
+      }
+    },
+    "securitySchemes": {
+      "APIKeyHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Admin-Secret"
+      }
+    }
+  }
+}

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Password Strength Analyzer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .card {
+      background: #1a1d27;
+      border: 1px solid #2d3148;
+      border-radius: 16px;
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 600px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 0.4rem;
+    }
+
+    .subtitle {
+      color: #64748b;
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-bottom: 0.4rem;
+    }
+
+    .input-wrap {
+      position: relative;
+      margin-bottom: 1rem;
+    }
+
+    input[type="password"], input[type="text"] {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: #0f1117;
+      border: 1px solid #2d3148;
+      border-radius: 10px;
+      color: #e2e8f0;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus { border-color: #6366f1; }
+
+    .toggle-btn {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #64748b;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .options {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 1.2rem;
+      flex-wrap: wrap;
+    }
+
+    .options label {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      color: #94a3b8;
+      font-size: 0.85rem;
+      margin: 0;
+    }
+
+    .options input[type="checkbox"] { accent-color: #6366f1; }
+
+    .api-key-row {
+      margin-bottom: 1.2rem;
+    }
+
+    .analyze-btn {
+      width: 100%;
+      padding: 0.85rem;
+      background: #6366f1;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .analyze-btn:hover { background: #4f46e5; }
+    .analyze-btn:disabled { background: #2d3148; color: #64748b; cursor: not-allowed; }
+
+    /* Score meter */
+    .score-section { margin-top: 2rem; display: none; }
+
+    .score-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .score-label {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .score-number {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .meter-bg {
+      height: 10px;
+      background: #2d3148;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: 10px;
+      transition: width 0.6s ease, background 0.6s;
+    }
+
+    /* Badges */
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .badge-danger { background: #450a0a; color: #fca5a5; }
+    .badge-warn   { background: #451a03; color: #fdba74; }
+    .badge-ok     { background: #052e16; color: #86efac; }
+    .badge-info   { background: #0c1a3a; color: #93c5fd; }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-box {
+      background: #0f1117;
+      border: 1px solid #2d3148;
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: #64748b;
+      margin-bottom: 0.3rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-value {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    /* Suggestions */
+    .suggestions h3 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      margin-bottom: 0.6rem;
+    }
+
+    .suggestions ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .suggestions li {
+      font-size: 0.875rem;
+      color: #cbd5e1;
+      padding: 0.5rem 0.75rem;
+      background: #0f1117;
+      border-left: 3px solid #6366f1;
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* Passphrase */
+    .passphrase-banner {
+      background: #052e16;
+      border: 1px solid #16a34a;
+      border-radius: 8px;
+      padding: 0.6rem 1rem;
+      font-size: 0.85rem;
+      color: #86efac;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    /* zxcvbn */
+    .zxcvbn-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+
+    .zxcvbn-score {
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    /* HIBP */
+    .breach-banner {
+      background: #450a0a;
+      border: 1px solid #dc2626;
+      border-radius: 8px;
+      padding: 0.6rem 1rem;
+      font-size: 0.85rem;
+      color: #fca5a5;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    /* error */
+    .error-msg {
+      color: #fca5a5;
+      font-size: 0.85rem;
+      margin-top: 0.75rem;
+      display: none;
+    }
+
+    @media (max-width: 480px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h1>Password Strength Analyzer</h1>
+  <p class="subtitle">Live scoring with entropy analysis, pattern detection & breach checking</p>
+
+  <div class="api-key-row">
+    <label>API Key</label>
+    <input type="text" id="apiKey" placeholder="Enter your API key" value="test-key-1" />
+  </div>
+
+  <label>Password</label>
+  <div class="input-wrap">
+    <input type="password" id="passwordInput" placeholder="Type a password to analyze..." autocomplete="off" />
+    <button class="toggle-btn" onclick="toggleVisibility()">Show</button>
+  </div>
+
+  <div class="options">
+    <label><input type="checkbox" id="checkHibp" checked /> Check HaveIBeenPwned</label>
+  </div>
+
+  <button class="analyze-btn" id="analyzeBtn" onclick="analyze()">Analyze Password</button>
+  <div class="error-msg" id="errorMsg"></div>
+
+  <!-- Results -->
+  <div class="score-section" id="results">
+
+    <div class="passphrase-banner" id="passphraseBanner"></div>
+    <div class="breach-banner" id="breachBanner"></div>
+
+    <div class="score-header">
+      <span class="score-label" id="scoreLabel"></span>
+      <span class="score-number" id="scoreNumber"></span>
+    </div>
+    <div class="meter-bg"><div class="meter-fill" id="meterFill"></div></div>
+
+    <div class="badges" id="badges"></div>
+
+    <div class="grid">
+      <div class="stat-box">
+        <div class="stat-label">Crack Time</div>
+        <div class="stat-value" id="crackTime"></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Entropy (pool bits)</div>
+        <div class="stat-value" id="entropyBits"></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Length</div>
+        <div class="stat-value" id="pwLength"></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Unique Characters</div>
+        <div class="stat-value" id="uniqueChars"></div>
+      </div>
+    </div>
+
+    <div class="zxcvbn-row">
+      Zxcvbn says: <span class="zxcvbn-score" id="zxcvbnLabel"></span>
+      &mdash; <span id="zxcvbnCrack"></span>
+    </div>
+
+    <div class="suggestions" id="suggestions">
+      <h3>Suggestions</h3>
+      <ul id="suggestionList"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SCORE_COLORS = {
+    "Very Weak": "#ef4444",
+    "Weak": "#f97316",
+    "Fair": "#eab308",
+    "Strong": "#22c55e",
+    "Very Strong": "#6366f1",
+  };
+
+  function toggleVisibility() {
+    const inp = document.getElementById("passwordInput");
+    const btn = document.querySelector(".toggle-btn");
+    if (inp.type === "password") {
+      inp.type = "text"; btn.textContent = "Hide";
+    } else {
+      inp.type = "password"; btn.textContent = "Show";
+    }
+  }
+
+  function setBadges(data) {
+    const flags = data.pattern_flags;
+    const ca = data.character_analysis;
+    const badges = [];
+
+    if (flags.has_keyboard_walk)       badges.push(["Keyboard Walk", "danger"]);
+    if (flags.has_sequential_letters)  badges.push(["Sequential Letters", "warn"]);
+    if (flags.has_sequential_numbers)  badges.push(["Sequential Numbers", "warn"]);
+    if (flags.has_repeated_chars)      badges.push(["Repeated Chars", "warn"]);
+    if (flags.has_dictionary_word)     badges.push(["Common Word", "danger"]);
+    if (flags.has_common_substitution) badges.push(["L33t Speak", "warn"]);
+    if (flags.has_date_pattern)        badges.push(["Date Pattern", "warn"]);
+    if (flags.detected_language && flags.detected_language !== "en")
+      badges.push([flags.detected_language.toUpperCase() + " Common Word", "danger"]);
+
+    if (data.hibp_breaches > 0) badges.push(["Breached", "danger"]);
+    if (data.passphrase.is_passphrase) badges.push(["Passphrase Detected", "ok"]);
+
+    if (ca.has_lowercase)  badges.push(["a-z", "ok"]);
+    if (ca.has_uppercase)  badges.push(["A-Z", "ok"]);
+    if (ca.has_digits)     badges.push(["0-9", "ok"]);
+    if (ca.has_symbols)    badges.push(["Symbols", "ok"]);
+
+    const container = document.getElementById("badges");
+    container.innerHTML = badges.map(([text, type]) =>
+      `<span class="badge badge-${type}">${text}</span>`
+    ).join("");
+  }
+
+  async function analyze() {
+    const password = document.getElementById("passwordInput").value;
+    const apiKey   = document.getElementById("apiKey").value.trim();
+    const checkHibp = document.getElementById("checkHibp").checked;
+    const btn = document.getElementById("analyzeBtn");
+    const errEl = document.getElementById("errorMsg");
+
+    if (!password) return;
+
+    btn.disabled = true;
+    btn.textContent = "Analyzing...";
+    errEl.style.display = "none";
+
+    try {
+      const resp = await fetch("/analyze", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-API-Key": apiKey,
+        },
+        body: JSON.stringify({ password, check_hibp: checkHibp }),
+      });
+
+      if (!resp.ok) {
+        const err = await resp.json();
+        throw new Error(err.detail || "Request failed");
+      }
+
+      const data = await resp.json();
+      renderResults(data);
+
+    } catch (e) {
+      errEl.textContent = "Error: " + e.message;
+      errEl.style.display = "block";
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Analyze Password";
+    }
+  }
+
+  function renderResults(data) {
+    document.getElementById("results").style.display = "block";
+
+    const score = data.score;
+    const label = data.label;
+    const color = SCORE_COLORS[label] || "#6366f1";
+
+    document.getElementById("scoreLabel").textContent = label;
+    document.getElementById("scoreLabel").style.color = color;
+    document.getElementById("scoreNumber").textContent = score;
+
+    const fill = document.getElementById("meterFill");
+    fill.style.width = score + "%";
+    fill.style.background = color;
+
+    document.getElementById("crackTime").textContent = data.entropy.crack_time_estimate;
+    document.getElementById("entropyBits").textContent = data.entropy.pool_bits.toFixed(1) + " bits";
+    document.getElementById("pwLength").textContent = data.character_analysis.length + " chars";
+    document.getElementById("uniqueChars").textContent = data.character_analysis.unique_chars;
+
+    // Passphrase banner
+    const passEl = document.getElementById("passphraseBanner");
+    if (data.passphrase.is_passphrase) {
+      passEl.textContent = `Passphrase detected — ${data.passphrase.word_count} words separated by '${data.passphrase.separator}'. Scored on word count.`;
+      passEl.style.display = "block";
+    } else {
+      passEl.style.display = "none";
+    }
+
+    // Breach banner
+    const breachEl = document.getElementById("breachBanner");
+    if (data.hibp_checked && data.hibp_breaches > 0) {
+      breachEl.textContent = `This password was found in ${data.hibp_breaches.toLocaleString()} data breach(es). Do not use it.`;
+      breachEl.style.display = "block";
+    } else {
+      breachEl.style.display = "none";
+    }
+
+    // Zxcvbn
+    document.getElementById("zxcvbnLabel").textContent =
+      `${data.zxcvbn.label} (${data.zxcvbn.score_0_4}/4)`;
+    document.getElementById("zxcvbnCrack").textContent = data.zxcvbn.crack_time_estimate;
+
+    setBadges(data);
+
+    // Suggestions
+    const list = document.getElementById("suggestionList");
+    list.innerHTML = data.suggestions.map(s => `<li>${s}</li>`).join("");
+  }
+
+  // Analyze on Enter key
+  document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("passwordInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") analyze();
+    });
+  });
+</script>
+</body>
+</html>

@@ -85,7 +85,7 @@ class PasswordAnalyzerClient {
 }
 
 // ─── Example usage (Node.js) ──────────────────────────────────────────────────
-// const client = new PasswordAnalyzerClient("test-key-1");
+// const client = new PasswordAnalyzerClient("YOUR_API_KEY");
 // const result = await client.analyze("correct-horse-battery-staple", { checkHibp: false });
 // console.log(`Score: ${result.score} — ${result.label}`);
 

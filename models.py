@@ -120,7 +120,7 @@ class ErrorResponse(BaseModel):
 
 
 class KeyProvisionRequest(BaseModel):
-    new_key: str = Field(..., min_length=8, max_length=128)
+    new_key: str = Field(..., min_length=16, max_length=128, pattern=r"^[A-Za-z0-9_.-]+$")
     tier: str = Field("free", pattern="^(free|pro|enterprise)$")
     expires_at: Optional[str] = Field(
         None,

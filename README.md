@@ -37,7 +37,7 @@ Analyze immediately:
 
 ```bash
 curl -X POST http://localhost:8000/analyze \
-  -H "X-API-Key: test-key-1" \
+  -H "X-API-Key: YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"password": "hunter2", "check_hibp": true}'
 ```
@@ -157,7 +157,7 @@ Header: `X-Admin-Secret: your-admin-secret`
 | Variable | Default | Description |
 |---|---|---|
 | `ADMIN_SECRET` | `change-me` | Admin endpoint password |
-| `INITIAL_API_KEYS` | `test-key-1,test-key-2` | Pre-loaded API keys |
+| `INITIAL_API_KEYS` | (none) | Pre-loaded API keys |
 | `HIBP_TIMEOUT` | `3.0` | Seconds before breach check times out |
 | `RATE_LIMIT_REQUESTS` | `60` | Requests per window |
 | `RATE_LIMIT_WINDOW_SECONDS` | `60` | Rate limit window |
@@ -198,3 +198,10 @@ docker run -p 8000:8000 --env-file .env password-analyzer
 ---
 
 Built by **Abdul Quyyam** · MIT License
+
+## Security settings
+
+- `ADMIN_SECRET`: admin endpoints stay off until you set a long random value.
+- `INITIAL_API_KEYS`: your own keys, comma-separated. If empty, a private key is created at each start and shown in the server log.
+- `ALLOW_PRIVATE_TARGETS`: `false` by default. Scans, links and webhooks cannot reach private or local addresses. Set it to `true` only on your own network.
+- Put real values in `.env` or your host's secret settings, never in this repository.

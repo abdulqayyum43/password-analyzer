@@ -94,7 +94,7 @@ class PasswordAnalyzerClient:
 
 # ─── Example usage ─────────────────────────────────────────────────────────────
 if __name__ == "__main__":
-    client = PasswordAnalyzerClient(api_key="test-key-1")
+    client = PasswordAnalyzerClient(api_key="YOUR_API_KEY")
 
     result = client.analyze("correct-horse-battery-staple", check_hibp=False)
     print(f"Score: {result['score']} — {result['label']}")

@@ -5,8 +5,12 @@ from typing import Literal
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
-    admin_secret: str = "change-me-in-production"
-    initial_api_keys: str = "test-key-1,test-key-2"
+    # No built-in secrets. Admin endpoints stay off until ADMIN_SECRET is set, and
+    # a random API key is created on start if INITIAL_API_KEYS is empty.
+    admin_secret: str = ""
+    initial_api_keys: str = ""
+    # Let users point scans and webhooks at private addresses (own network only)
+    allow_private_targets: bool = False
 
     hibp_timeout: float = 3.0
     hibp_user_agent: str = "PasswordAnalyzerAPI/1.0"

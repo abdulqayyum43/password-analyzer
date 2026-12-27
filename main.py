@@ -10,6 +10,7 @@ from slowapi import _rate_limit_exceeded_handler
 
 from config import settings
 from auth import APIKeyStore, require_api_key, require_admin
+from net_guard import GuardedTransport
 from rate_limiter import limiter, get_tier_limit, set_key_store
 from analytics import UsageTracker
 from models import (
@@ -28,6 +29,7 @@ from webhooks import fire_webhook
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.http_client = httpx.AsyncClient(
+        transport=GuardedTransport(),
         headers={"User-Agent": settings.hibp_user_agent},
         timeout=settings.hibp_timeout,
     )
@@ -35,6 +37,9 @@ async def lifespan(app: FastAPI):
         set(settings.initial_api_keys.split(","))
     )
     set_key_store(app.state.key_store)
+    if app.state.key_store.first_key:
+        print(f"\nNo API key was configured. Private key for this run: {app.state.key_store.first_key}\n"
+              "Set INITIAL_API_KEYS to keep a fixed key.\n", flush=True)
     app.state.tracker = UsageTracker()
     yield
     await app.state.http_client.aclose()

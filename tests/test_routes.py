@@ -1,3 +1,6 @@
+import os
+os.environ["INITIAL_API_KEYS"] = "unit-test-key-1,unit-test-key-2"
+os.environ["ADMIN_SECRET"] = "unit-test-admin"
 import pytest
 import httpx
 from fastapi.testclient import TestClient
@@ -9,8 +12,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 from main import app
 
-VALID_KEY = "test-key-1"
-ADMIN_SECRET = "change-me-in-production"
+VALID_KEY = "unit-test-key-1"
+ADMIN_SECRET = "unit-test-admin"
 
 
 @pytest.fixture(scope="module")

@@ -286,7 +286,7 @@
 
   <div class="api-key-row">
     <label>API Key</label>
-    <input type="text" id="apiKey" placeholder="Enter your API key" value="test-key-1" />
+    <input type="text" id="apiKey" placeholder="Enter your API key" autocomplete="off" />
   </div>
 
   <label>Password</label>
@@ -348,6 +348,8 @@
 </div>
 
 <script>
+function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
   const SCORE_COLORS = {
     "Very Weak": "#ef4444",
     "Weak": "#f97316",
@@ -391,7 +393,7 @@
 
     const container = document.getElementById("badges");
     container.innerHTML = badges.map(([text, type]) =>
-      `<span class="badge badge-${type}">${text}</span>`
+      `<span class="badge badge-${type}">${esc(text)}</span>`
     ).join("");
   }
 
@@ -482,7 +484,7 @@
 
     // Suggestions
     const list = document.getElementById("suggestionList");
-    list.innerHTML = data.suggestions.map(s => `<li>${s}</li>`).join("");
+    list.innerHTML = data.suggestions.map(s => `<li>${esc(s)}</li>`).join("");
   }
 
   // Analyze on Enter key

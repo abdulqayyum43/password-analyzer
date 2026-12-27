@@ -113,7 +113,7 @@ class PasswordAnalyzerClient:
 
 # ─── Example usage ─────────────────────────────────────────────────────────────
 if __name__ == "__main__":
-    client = PasswordAnalyzerClient(api_key="test-key-1")
+    client = PasswordAnalyzerClient(api_key="YOUR_API_KEY")
 
     result = client.analyze("correct-horse-battery-staple", check_hibp=False)
     print(f"Score: {result[\'score\']} — {result[\'label\']}")
@@ -211,7 +211,7 @@ class PasswordAnalyzerClient {
 }
 
 // ─── Example usage (Node.js) ──────────────────────────────────────────────────
-// const client = new PasswordAnalyzerClient("test-key-1");
+// const client = new PasswordAnalyzerClient("YOUR_API_KEY");
 // const result = await client.analyze("correct-horse-battery-staple", { checkHibp: false });
 // console.log(`Score: ${result.score} — ${result.label}`);
 

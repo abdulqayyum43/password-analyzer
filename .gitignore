@@ -45,4 +45,5 @@ logs/
 .coverage
 htmlcov/
 .pytest_cache/
-
+RESUME.md
+PROJECT.md
